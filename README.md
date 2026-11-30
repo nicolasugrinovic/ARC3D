@@ -11,7 +11,7 @@
   Carnegie Mellon University
 </p>
 
-<p align="center"><a href="#"><img src="https://img.shields.io/badge/arXiv-ARC3D-d55c5c?logo=arxiv&style=flat" alt="arXiv"></a> &nbsp;<a href="#"><img src="https://img.shields.io/badge/Project-Page-6bbf59?logo=googlechrome&style=flat" alt="Project Page"></a></p>
+<p align="center"><a href="#"><img src="https://img.shields.io/badge/arXiv-ARC3D-d55c5c?logo=arxiv&style=flat" alt="arXiv"></a> &nbsp;<a href="https://nicolasugrinovic.github.io/ARC3D/"><img src="https://img.shields.io/badge/Project-Page-6bbf59?logo=googlechrome&style=flat" alt="Project Page"></a></p>
 
 <h3 align="center">
   ⚡️ TL;DR: We design a harness that drives an LLM agent to reconstruct driving scenes from multi-view video and LiDAR as complete 3D environments, decomposed into separate objects.
