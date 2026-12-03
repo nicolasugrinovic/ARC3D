@@ -32,7 +32,7 @@ If you find this work useful, please cite:
 @article{ugrinovic2026arc3d,
   title   = {ARC3D: Agentic Reconstruction of Complete and Decomposable 3D Environments},
   author  = {Ugrinovic, Nicol\'{a}s and Ma, Xiaoxuan and Shiratori, Takaaki and Kitani, Kris},
-  journal = {arXiv preprint arXiv:XXXX.XXXXX},
+  journal = {arXiv preprint arXiv:2612.02599},
   year    = {2026}
 }
 ```
