@@ -62,7 +62,13 @@ This repository holds:
 
 ## Install
 
-Choose three folders; everything else goes in its default place under them:
+**One option: install with a coding agent.** Give it this README and ask: "Install ARC3D following its README.
+Ask me for the three folders (datasets_root, work_root, envs_root), write config/machine.json and run install steps
+2 to 8; at step 8 only the `scenes` check may fail. Then follow 'Download the evaluation scenes' (the scene's inputs
+can wait for the first run) and run the preflight check again. Stop to ask me at any step that needs me (the Hugging
+Face and Codex logins, sudo for bubblewrap) or fails. Finish when the preflight check prints READY."
+
+Otherwise, follow the steps below. Choose three folders; everything else goes in its default place under them:
 - **`<datasets_root>`:** the scenes' data (see "Prepare a scene").
 - **`<work_root>`:** a large disk for ARC3D's own files: Blender, Codex, SAM 3D's code and weights (~15 GB), the model
   caches, the scene inputs and the trials' projects (a few GB each).
@@ -137,13 +143,6 @@ Harmless messages along the way (nothing to fix):
 - `import sam3d_objects` alone fails with `No module named 'sam3d_objects.init'`: SAM 3D is imported with
   `LIDRA_SKIP_INIT=true`, as the toolkit does; the preflight check tests it that way.
 - `ss_encoder.safetensors` is 0 bytes: so it is upstream too.
-
-**With a coding agent:** give it this README and ask: "Install ARC3D following its README. Ask me for the three
-folders (datasets_root, work_root, envs_root), write config/machine.json and run install steps 2 to 8; at
-step 8 only the `scenes` check may fail. Then follow 'Download the evaluation scenes' (the
-scene's inputs can wait for the first run) and run the preflight check again. Stop to ask me at any step that needs
-me (the Hugging Face and Codex logins, sudo for bubblewrap) or fails.
-Finish when the preflight check prints READY."
 
 ## Prepare a scene
 
