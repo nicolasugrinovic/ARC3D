@@ -251,4 +251,6 @@ license.
 
 ## License
 
-To be added.
+This project is released under the [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/). See [LICENSE](LICENSE) for details.
+
+Non-commercial use only. For commercial licensing, please contact the author (nugrinov@andrew.cmu.edu). Please note that it also relies on external libraries, which may be subject to their own licenses and terms of use.
