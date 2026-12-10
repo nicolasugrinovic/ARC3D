@@ -233,6 +233,11 @@ Each run is named `arc3d_trial_<NNN>` and writes three folders, under the machin
 - **The records** (`trials_root`): the prompt, the Codex transcript, the tokens and time (`record.json`); with
   `--rig`, also every other camera of the scene rendered from the delivered model, with its video (`rig/`).
 
+## TODO
+
+- [ ] Evaluation code
+- [ ] Support for Claude (Claude Code as the agent)
+
 ## Third-party code, models and data
 
 See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). The models and datasets are not included; each has its own
