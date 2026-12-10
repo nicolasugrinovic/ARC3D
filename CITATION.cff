@@ -1,0 +1,28 @@
+cff-version: 1.2.0
+message: "If you use this code, please cite the paper."
+title: "ARC3D: Agentic Reconstruction of Complete and Decomposable 3D Environments"
+authors:
+  - family-names: Ugrinovic
+    given-names: Nicolás
+  - family-names: Ma
+    given-names: Xiaoxuan
+  - family-names: Shiratori
+    given-names: Takaaki
+  - family-names: Kitani
+    given-names: Kris
+url: "https://nicolasugrinovic.github.io/ARC3D/"
+preferred-citation:
+  type: article
+  title: "ARC3D: Agentic Reconstruction of Complete and Decomposable 3D Environments"
+  authors:
+    - family-names: Ugrinovic
+      given-names: Nicolás
+    - family-names: Ma
+      given-names: Xiaoxuan
+    - family-names: Shiratori
+      given-names: Takaaki
+    - family-names: Kitani
+      given-names: Kris
+  journal: "arXiv preprint arXiv:2612.02599"
+  url: "https://arxiv.org/abs/2612.02599"
+  year: 2026

@@ -1,0 +1,138 @@
+#!/usr/bin/env bash
+# astra <command> [args]: run one toolkit command with the toolkit's own Python. Used by the agent (agent/ASTRA_CORE.md and its skills).
+set -euo pipefail
+ROOT="$(cd "$(dirname "$(readlink -f "$0")")/.." && pwd)"
+# a key of the machine config (config/machine.json, one "key": "value" per line; toolkit/machine.py), or empty
+machine() { sed -n "s/^[[:space:]]*\"$1\":[[:space:]]*\"\([^\"]*\)\".*/\1/p" "${ASTRA_MACHINE:-$ROOT/config/machine.json}" 2>/dev/null | head -n 1 || true; }
+# a key, else its default under envs_root / work_root (as toolkit/machine.py: UNDER)
+ENVS="${ASTRA_ENVS_ROOT:-$(machine envs_root)}"; WORK="${ASTRA_WORK_ROOT:-$(machine work_root)}"
+PY="${ASTRA_PY:-${ASTRA_TOOLKIT_PYTHON:-$(machine toolkit_python)}}"
+[ -n "$PY" ] || { [ -z "$ENVS" ] || PY="$ENVS/arc3d_env/bin/python"; }
+BLENDER="${ASTRA_BLENDER:-$(machine blender)}"
+[ -n "$BLENDER" ] || { [ -z "$WORK" ] || BLENDER="$WORK/blender-5.2.1-linux-x64/blender"; }
+[ -n "$PY" ] || { echo "astra: no toolkit_python nor envs_root in the machine config (copy config/machine.example.json to config/machine.json)" >&2; exit 2; }
+export PYTHONPATH="$ROOT${PYTHONPATH:+:$PYTHONPATH}"
+# the toolkit environment's tools first (ffmpeg, ffprobe: toolkit/video.py), also where none are installed system-wide
+export PATH="$(dirname "$PY"):$PATH"
+
+usage() {
+  # a trial's feature list (.astra_harness.json, written by the harness) can leave switchable commands out
+  local f="$PWD/.astra_harness.json"
+  on() { [ ! -f "$f" ] || grep -q "\"$1\"" "$f"; }
+  cat <<'EOF'
+astra <command> [args]          (astra <command> --help for its arguments)
+
+  setup     create the project layout on the HDD, linked from your working folder
+  ingest    nuScenes scene -> world frame, fused LiDAR, cameras, render schedule
+  build     recipe -> .blend + GLB in a fresh headless Blender, with the camera gate
+  audit     check a built scene (materials, GLB, footprints, contact, cameras, outline IoU)
+EOF
+  on audit_problems && echo "  problems  an audit's results as a short list of what to fix, worst first, plus a review sheet"
+  on astra_occlusion && echo "  occlusion what an object's observed outline hits first in the built scene (which object hides it)"
+  cat <<'EOF'
+  sam3d-frames   each vehicle's matched existing SAM3D assets and its views ranked by visibility
+  sam3d-generate generate SAM3D assets for many vehicles at once (one per GPU)
+  vehicle-mesh   SAM3D asset meshes -> metric vehicle meshes, into a new vehicle spec version
+  support-fit    put vehicles (parked and moving) onto the built street surfaces (after build + audit)
+  street-candidates  vertical LiDAR structures (poles, posts, trunks) as street-object candidates
+  ground-mesh    the ground around the street as a mesh from the LiDAR (from the street spec)
+  facade-planes  vertical building faces (street walls) in the LiDAR, with review images
+  triangulate    points picked in the images -> 3D points (on a facade, on the ground, or from several views)
+EOF
+  on astra_look && echo "  look      one compact image sheet: named objects where visible, a zoomed region with a pixel grid, or a 3D point in every view"
+  on astra_lidar && echo "  lidar     LiDAR in street coordinates: heights across a section (profile), a robust ground plane over a region (ground)"
+  on measured_ground && echo "  ground    the ground's height at world points: the road surface ingest measured from the LiDAR"
+  on frame_alignment && echo "  alignment every vehicle against its own masks (LiDAR-confirmed) in many photos: IoU and offsets"
+  on fitted_meshes && echo "  vehicle-fit  vehicle mesh heights fitted to the cars in the photos, bounded by their LiDAR roofs"
+  on astra_align && echo "  align     per-vehicle shift, turn and footprint scale fitted to the photos, bounded by the LiDAR"
+  on building_audit && echo "  buildings every building of a built scene against the photos' building masks: IoU, missing, misplaced"
+  on footprint_polygons && echo "  footprint building footprints as polygons where a LiDAR side wall clearly leaves square (else rectangles)"
+  on lidar_openings && echo "  walls     the street walls in the LiDAR: open ground between them (side streets...) and a proposed front per wall"
+  on photo_check && echo "  photo-check  an opening or a building drawn on the input frames that show it, and your verdict"
+  on composite_objects && echo "            lidar radial: a turned body's radius by height around a vertical axis (composite lathe profiles)"
+  on astra_colors && echo "  colors    building facade colours in the source photos and a preview: difference, saturation, lightness"
+  if on log_sun; then echo "  sun       the sun's direction (the log's place and time; --source images: the photos and the LiDAR) and strength, for the recipe"
+  elif on image_sun; then echo "  sun       the sun's direction (its disc or the shadows in the photos, with the LiDAR) and strength, for the recipe"
+  else on measured_sun && echo "  sun       the sun's direction (the scene's place and time) and strength (shadows in the photos), for the recipe"; fi
+  on measured_sky && echo "  sky       the sky in the photos: colour by elevation, cloud cover and colour, for the recipe"
+  on sky_hdri && echo "  sky-hdri  the sky the cameras saw over the whole drive as one HDRI, for the render's background (sky masks)"
+  on sam3_skill && echo "  segment   SAM3 masks of anything named in the photos (existing outdoor3D masks first; GPU)"
+  on sidewalk_outlines && echo "  sidewalks the raised ground the photos show (sidewalks, medians) along the street, edges at LiDAR curbs (GPU)"
+  on curb_curves && echo "  curbs     smooth curb lines from the photos and the LiDAR, as sidewalk strips for the street spec (GPU)"
+  on lidar_trees && echo "  trees     every tree crown in the LiDAR along the drive (centre, height, profile, shape), checked on the photos"
+  on vegetation_kinds && echo "  vegetation hedges, shrubs and grass from the LiDAR and the photos' masks, as street objects"
+  on camera_gains && echo "  camera-gains  each photo's exposure and white balance (gains per camera and frame), for measured colours"
+  on bridge_tool && echo "  bridge    a bridge's railings and barriers: LiDAR lines, heights, balusters and posts from the photos"
+  on stage_review && echo "  review    record your review of far context, the bridge or the sun (accept, or correct with the tool's options)"
+  if on far_context; then echo "  skyline   far context: what the photos show beyond the built scene, as far blocks at measured distances (GPU)"
+  else on skyline_candidates && echo "  skyline   building pixels of the photos the built scene misses, as candidate towers with a distance"; fi
+  on photo_ground && echo "  ground-texture the built ground's colour from the photos (after a build), for the recipe"
+  on lidar_objects && echo "  lidar-objects  static LiDAR clusters no object explains, with photo crops"
+  on cone_types && echo "  cones          each annotated cone's type (cone, post, drum) from its box, with photo crops"
+  cat <<'EOF'
+  textures       brick tiles per building and the asphalt tile, with the manifest the build reads
+  outline-jobs   the audit's vehicle outline jobs from the vehicle spec (source masks copied in)
+  specs     specs check: are your spec files well-formed? (docs/spec_formats.md)
+  render    source-camera frames; --preview needs no audit, a full render needs a passed one
+  video     encode rendered frames into source-timed videos
+  deliver   inventory, delivery JSON and facts sheet for the README
+  seal      check README links and numbers, write the hashed manifest
+  gpus      GPUs by role (free / helpers) from nvidia-smi
+  py        run one of your scripts with the toolkit's Python (numpy, scipy, OpenCV, Pillow, matplotlib)
+  blender   run one of your Blender scripts headless: astra blender script.py [-- args]
+EOF
+}
+
+cmd="${1:-help}"
+shift || true
+case "$cmd" in
+  setup|ingest|build|audit|render|video) exec "$PY" -m "toolkit.$cmd" "$@" ;;
+  deliver|seal) exec "$PY" -m toolkit.deliver "$cmd" "$@" ;;
+  vehicle-mesh) exec "$PY" -m toolkit.vehicle_mesh "$@" ;;
+  problems) exec "$PY" -m toolkit.problems "$@" ;;
+  sky-hdri) exec "$PY" -m toolkit.sky_hdri "$@" ;;
+  look|lidar|occlusion|colors|sun|sky|segment|sidewalks|curbs|trees|vegetation|skyline|bridge|review|ground|align) exec "$PY" -m "toolkit.$cmd" "$@" ;;
+  walls) exec "$PY" -m toolkit.walls "$@" ;;
+  photo-check) exec "$PY" -m toolkit.photo_check "$@" ;;
+  alignment) exec "$PY" -m toolkit.vehicle_alignment "$@" ;;
+  vehicle-fit) exec "$PY" -m toolkit.vehicle_fit "$@" ;;
+  buildings) exec "$PY" -m toolkit.building_audit "$@" ;;
+  footprint) exec "$PY" -m toolkit.footprint_walls "$@" ;;
+  sam3d-frames) exec "$PY" -m toolkit.sam3d_frames "$@" ;;
+  camera-gains) exec "$PY" -m toolkit.camera_gains "$@" ;;
+  sam3d-generate) exec "$PY" -m toolkit.sam3d_generate "$@" ;;
+  support-fit) exec "$PY" -m toolkit.support_fit "$@" ;;
+  street-candidates) exec "$PY" -m toolkit.street_candidates "$@" ;;
+  ground-texture) exec "$PY" -m toolkit.ground_texture "$@" ;;
+  lidar-objects) exec "$PY" -m toolkit.lidar_objects "$@" ;;
+  cones) exec "$PY" -m toolkit.cone_types "$@" ;;
+  ground-mesh) exec "$PY" -m toolkit.ground_mesh "$@" ;;
+  facade-planes) exec "$PY" -m toolkit.facade_planes "$@" ;;
+  triangulate) exec "$PY" -m toolkit.triangulate "$@" ;;
+  textures) exec "$PY" -m toolkit.textures "$@" ;;
+  outline-jobs) exec "$PY" -m toolkit.outline_jobs "$@" ;;
+  specs) exec "$PY" -m toolkit.specs "$@" ;;
+  gpus) exec "$PY" -c 'import json, sys
+from toolkit.runtime import NoGPUError, gpu_status
+try:
+    print(json.dumps(gpu_status(), indent=1))
+except NoGPUError as e:
+    sys.exit(f"astra gpus: {e}")' ;;
+  py)
+    [ $# -ge 1 ] || { echo "usage: astra py script.py [args]" >&2; exit 2; }
+    exec "$PY" -c 'import os, runpy, sys
+from toolkit.runtime import configure_cache
+configure_cache()
+sys.argv = sys.argv[1:]
+sys.path.insert(0, os.path.dirname(os.path.abspath(sys.argv[0])))
+runpy.run_path(sys.argv[0], run_name="__main__")' "$@" ;;
+  blender)
+    [ $# -ge 1 ] || { echo "usage: astra blender script.py [-- args]" >&2; exit 2; }
+    case "$1" in -h|--help) echo "usage: astra blender script.py [-- args]   (headless Blender, factory settings; the script can import toolkit)"; exit 0 ;; esac
+    script="$1"; shift
+    [ "${1:-}" = "--" ] && shift
+    # through toolkit/blender_run.py: a hard exit after the script (Blender's own exit hangs in the agent's sandbox)
+    exec "$BLENDER" --background --factory-startup --python "$ROOT/toolkit/blender_run.py" -- "$script" "$@" ;;
+  help|-h|--help) usage ;;
+  *) echo "astra: unknown command '$cmd'" >&2; usage >&2; exit 2 ;;
+esac

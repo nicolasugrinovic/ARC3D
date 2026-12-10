@@ -1,0 +1,6 @@
+{
+ "_doc": "This machine's paths: copy to config/machine.json and fill in the three keys, then check with python -m toolkit.preflight. Everything else is derived (toolkit/machine.py: UNDER): inputs, projects, workspaces, caches, Blender, Codex and SAM 3D's repo and checkpoints in their folders under work_root; the conda envs arc3d_env, scene_inputs and sam3d-objects under envs_root. Any other key of toolkit/machine.py set here overrides its default; environment variables ASTRA_<KEY> override any key.",
+ "datasets_root": "/path/to/datasets",
+ "work_root": "/path/to/large_disk/arc3d",
+ "envs_root": "/path/to/conda/envs"
+}

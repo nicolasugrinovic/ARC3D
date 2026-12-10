@@ -1,0 +1,69 @@
+{
+  "_note": "Defaults are the constants hard-coded in fuse_geometry_v001.py / prepare_cameras_v001.py.",
+  "fusion": {
+    "voxel_m": 0.12,
+    "annotation_margin_m": [0.25, 0.25, 0.2],
+    "ego_radius_min_m": 2.4,
+    "ego_radius_max_m": 110
+  },
+  "ground": {
+    "path_distance_m": 8,
+    "z_band_m": 0.8,
+    "iterations": 8,
+    "inlier_floor_m": 0.065,
+    "inlier_mad_factor": 2.6,
+    "profile_radius_m": 4,
+    "profile_band_m": 0.2
+  },
+  "cameras": {
+    "fps": 2,
+    "order": ["CAM_FRONT_LEFT", "CAM_FRONT", "CAM_FRONT_RIGHT", "CAM_BACK_LEFT", "CAM_BACK", "CAM_BACK_RIGHT"],
+    "render_output_pattern": "outputs/frames/render_v001/{camera}/frame_{index:04d}.png"
+  },
+  "evidence": {
+    "cameras": ["CAM_FRONT", "CAM_FRONT_LEFT", "CAM_FRONT_RIGHT", "CAM_BACK", "CAM_BACK_LEFT", "CAM_BACK_RIGHT"],
+    "_frames": "first, middle and last keyframe of each camera, calculated from its frame count (toolkit.runtime.review_frames)"
+  },
+  "rigid_world": {
+    "_note": "Feature rigid_world: each keyframe's height and tilt fitted to the ground cells the sweeps share (toolkit/rigid_world.py)",
+    "cell_m": 0.5,
+    "range_min_m": 3.0,
+    "range_max_m": 40.0,
+    "flat_band_m": 0.06,
+    "surface_keep_m": 0.2,
+    "fit_tilt": true,
+    "tilt_sigma_deg": 0.5,
+    "sigma_obs_m": 0.03,
+    "huber_m": 0.05,
+    "reject_m": 0.5,
+    "iterations": 6,
+    "min_cells": 200,
+    "flag_after_m": 0.05
+  },
+  "ground_surface": {
+    "_note": "Feature measured_ground: a road-level height grid from the fused LiDAR (toolkit/ground.py)",
+    "cell_m": 0.5,
+    "band_m": 1.5,
+    "step_m": 2.0,
+    "margin_m": 10.0,
+    "smooth2": 30.0,
+    "smooth1": 0.05,
+    "anchor_weight": 50.0,
+    "above_m": 0.05,
+    "above_weight": 0.2,
+    "huber_m": 0.1,
+    "iterations": 8,
+    "report_within_m": 3.0
+  },
+  "ss3dm": {
+    "_note": "SS3DM scenes only: every 4th of the 150 frames at 10 Hz (2.5 Hz, 38 frames, all with outdoor3D masks, outdoor3D's own thinning for SS3DM); the road height below the ego pose measured in 2 cm bins; the ego car's own body (LiDAR returns up to 3.1 m behind the sensor) left out of the fusion",
+    "sample_stride": 4,
+    "height_bin_m": 0.02,
+    "ego_radius_min_m": 3.5
+  },
+  "kitti360": {
+    "_note": "KITTI-360 clips only: the road height below the ego pose (the vehicle's GPS/IMU frame) measured in 2 cm bins, from the returns 3.5 m or more from the ego (the Velodyne on the roof reaches the road from about 4 m)",
+    "height_bin_m": 0.02,
+    "ego_radius_min_m": 3.5
+  }
+}

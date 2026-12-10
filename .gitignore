@@ -1,0 +1,33 @@
+# large data lives on /data; runs is a symlink there and is not tracked
+runs
+runs/
+
+# large files: scenes, meshes, renders, arrays, model weights, archives
+*.blend
+*.blend1
+*.glb
+*.gltf
+*.fbx
+*.obj
+*.ply
+*.mp4
+*.mov
+*.avi
+*.exr
+*.npy
+*.npz
+*.pkl
+*.h5
+*.pt
+*.pth
+*.ckpt
+*.safetensors
+*.zip
+*.tar
+*.tar.gz
+
+__pycache__/
+*.pyc
+
+# this machine's paths (config/machine.example.json is the template)
+config/machine.json

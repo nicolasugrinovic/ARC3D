@@ -1,0 +1,20 @@
+# Conda env for the ARC3D harness and tools (not the system Python).
+# Create: mamba env create -p <prefix>/arc3d_env -f environment.yml (its python is the machine config's toolkit_python)
+# Blender scripts run in Blender's bundled Python (Blender 5.2.1, the machine config's blender), not this env.
+# SAM3D stays in its own env (the machine config's sam3d_env).
+name: arc3d_env
+channels:
+  - conda-forge
+dependencies:
+  - python=3.11
+  - numpy=1.26
+  - pillow
+  - scipy=1.14.1
+  - matplotlib-base   # only for ingest evidence images (not tested)
+  - py-opencv   # audit: vehicle footprint overlaps (cv2.intersectConvexConvex)
+  - ffmpeg=9.1   # video encoding (toolkit/video.py, from the env's bin/); tested with 9.1 here and 4.2 (paper)
+  - pip
+  - pip:
+      - trimesh==4.5.3              # vehicle-mesh: pinned, meshes reproduce exactly
+      - fast-simplification==0.2.0  # trimesh's quadric decimation backend
+      - xatlas==0.0.9               # vehicle-mesh: UVs for the vertex-colour texture bake (SAM 3D's pin)

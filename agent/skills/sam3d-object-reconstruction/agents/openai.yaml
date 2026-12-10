@@ -1,0 +1,4 @@
+interface:
+  display_name: "SAM3D Vehicle & Bicycle Assets"
+  short_description: "Reuse or generate SAM3D meshes for vehicles and bicycles in scene-0103"
+  default_prompt: "Use $sam3d-object-reconstruction to get a 3D asset for a given vehicle or bicycle."

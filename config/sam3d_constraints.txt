@@ -1,0 +1,4 @@
+# pip constraints for the SAM 3D Objects install (scripts/install_sam3d.sh passes them as PIP_CONSTRAINT to every pip
+# step). SAM 3D pins most of its requirements but not these, and their later releases break the install.
+pipdeptree==2.28.0   # 3.x depends on the nab* packages: pip ends in ResolutionTooDeep (Dec 2026)
+gradio==5.49.0       # MoGe asks for gradio unpinned; SAM 3D's inference extra pins this one: no backtracking

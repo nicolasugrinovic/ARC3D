@@ -1,0 +1,24 @@
+{
+  "producer": "toolkit default",
+  "texture_manifest": "derived/materials/surface_tiles_v002.json",
+  "building_brick_material_suffix": "_brick",
+  "asphalt_material_name": "Road weathered aggregate",
+  "generated_texture_label": "Original generated tile; no source photo",
+  "texture_extension": "REPEAT",
+  "bump_strength": 0.18,
+  "bump_distance_m": 0.008,
+  "parameter_basis": "Existing apply_surface_tiles_v003.py bump settings retained; these are assumed appearance values, not measured relief.",
+  "eligibility": "Exact material role plus actual polygon use. A building id containing brick does not make every material a brick surface.",
+  "non_target_policy": "Preserve every preexisting node, value and link. The only permitted non-target change is the explicit unlinked Noise Vector coordinate connection described in noise_coordinate_rule.",
+  "uv_name": "Metric_surface_UV",
+  "previous_application_spec": "derived/materials/surface_application_v001.json",
+  "noise_coordinate_rule": {
+    "enabled": true,
+    "source_output": "Object",
+    "target_node_type": "TEX_NOISE",
+    "target_socket": "Vector",
+    "only_when_unlinked": true,
+    "scope": "Material node trees only; preserve all preexisting nodes, shader values, texture roles and links. Add explicit metric object coordinates to procedural noise previously using stretched generated coordinates.",
+    "basis": "Restores apply_surface_tiles_v003.py coordinate behavior; reviewed concrete plinth/curb regression in render_v003."
+  }
+}

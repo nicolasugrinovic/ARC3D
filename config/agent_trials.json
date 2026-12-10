@@ -1,0 +1,114 @@
+{
+ "_doc": "Agent trials (harness/agent_trial.py). The prompt is what a user would type, plus the e2e suffix. codex: the pinned Codex's version (a binary reporting another version is refused; its path is the machine config's `codex`). Model and effort as the paper's runs (--model, --effort override them). Scenes: --scene picks one of 'scenes' (default 'scene') or a data folder (harness/agent_trial.py scene_from_folder); their data folders are relative to the machine config's datasets_root (harness/scene_data.py makes nuScenes' and SS3DM's front-camera folders); their inputs are made before the agent when missing (harness/scene_inputs/run.py), read through the bucket `outdoor3d` (default data_01).",
+ "codex": {
+  "version": "0.164.0-alpha.11.1",
+  "source": "VS Code ChatGPT extension 26.1021.22027, bin/linux-x86_64 copied whole"
+ },
+ "model": "gpt-6-astra",
+ "effort": "ultra",
+ "scene": "scene-0103_front",
+ "prompt": "Please reconstruct {scene} from the data in {dataset}",
+ "background_seconds": 20,
+ "steps": {
+  "e2e": {
+   "suffix": "End with a short summary of the delivered scene: what is measured, what is assumed, and its main limitations.",
+   "timeout_min": 200,
+   "max_rounds": 5
+  }
+ },
+ "scenes": {
+  "scene-0103_front": {
+   "name": "scene-0103",
+   "dataset": "nuscenes/front_cameras/scene-0103",
+   "scene_id": "scene_0103",
+   "photo_cameras": [
+    "CAM_FRONT_LEFT",
+    "CAM_FRONT",
+    "CAM_FRONT_RIGHT"
+   ],
+   "rig_dataset": "nuscenes/minimal_for_astra/scene-0103",
+   "_doc": "nuScenes scene-0103 with the three front cameras only (harness/scene_data.py --cameras): their photos and table rows, the LiDAR whole, the annotation boxes in their views; nothing of the back cameras. With agent_trial.py --rig, after the agent, the harness renders the back cameras from the delivered scene with rig_dataset's calibration and makes the six videos (harness/rig_render.py); by default the trial's videos are the agent's own three."
+  },
+  "scene-0076_front": {
+   "name": "scene-0076",
+   "dataset": "nuscenes/front_cameras/scene-0076",
+   "scene_id": "scene_0076",
+   "photo_cameras": [
+    "CAM_FRONT_LEFT",
+    "CAM_FRONT",
+    "CAM_FRONT_RIGHT"
+   ],
+   "rig_dataset": "nuscenes/minimal_for_astra/scene-0076",
+   "_doc": "nuScenes scene-0076 with the three front cameras only (harness/scene_data.py --cameras): their photos and table rows, the LiDAR whole, the annotation boxes in their views; nothing of the back cameras. With agent_trial.py --rig, after the agent, the harness renders the back cameras from the delivered scene with rig_dataset's calibration and makes the six videos (harness/rig_render.py); by default the trial's videos are the agent's own three."
+  },
+  "scene-0230_front": {
+   "name": "scene-0230",
+   "dataset": "nuscenes/front_cameras/scene-0230",
+   "scene_id": "scene_0230",
+   "photo_cameras": [
+    "CAM_FRONT_LEFT",
+    "CAM_FRONT",
+    "CAM_FRONT_RIGHT"
+   ],
+   "rig_dataset": "nuscenes/minimal_for_astra/scene-0230",
+   "_doc": "nuScenes scene-0230 with the three front cameras only (harness/scene_data.py --cameras): their photos and table rows, the LiDAR whole, the annotation boxes in their views; nothing of the back cameras. With agent_trial.py --rig, after the agent, the harness renders the back cameras from the delivered scene with rig_dataset's calibration and makes the six videos (harness/rig_render.py); by default the trial's videos are the agent's own three."
+  },
+  "Town01_150_front": {
+   "name": "Town01_150",
+   "dataset": "SS3DM/front_cameras/Town01_150",
+   "scene_id": "Town01_150",
+   "outdoor3d": "ss3dm_01",
+   "photo_cameras": [
+    "CAM_FRONT_LEFT",
+    "CAM_FRONT",
+    "CAM_FRONT_RIGHT"
+   ],
+   "rig_dataset": "SS3DM/minimal_for_astra/Town01_150",
+   "_doc": "SS3DM Town01_150 with the three front cameras only, made as the nuScenes scenes from SS3DM's converted folder (scene_data.py --made); the back cameras rendered by the harness after the agent on SS3DM's thinned drive."
+  },
+  "Town05_150_front": {
+   "name": "Town05_150",
+   "dataset": "SS3DM/front_cameras/Town05_150",
+   "scene_id": "Town05_150",
+   "outdoor3d": "ss3dm_01",
+   "photo_cameras": [
+    "CAM_FRONT_LEFT",
+    "CAM_FRONT",
+    "CAM_FRONT_RIGHT"
+   ],
+   "rig_dataset": "SS3DM/minimal_for_astra/Town05_150",
+   "_doc": "SS3DM Town05_150 with the three front cameras only, made as the nuScenes scenes from SS3DM's converted folder (scene_data.py --made); the back cameras rendered by the harness after the agent on SS3DM's thinned drive."
+  },
+  "Town10_200_front": {
+   "name": "Town10_200",
+   "dataset": "SS3DM/front_cameras/Town10_200",
+   "scene_id": "Town10_200",
+   "outdoor3d": "ss3dm_01",
+   "photo_cameras": [
+    "CAM_FRONT_LEFT",
+    "CAM_FRONT",
+    "CAM_FRONT_RIGHT"
+   ],
+   "rig_dataset": "SS3DM/minimal_for_astra/Town10_200",
+   "_doc": "SS3DM Town10_200 with the three front cameras only, made as the nuScenes scenes from SS3DM's converted folder (scene_data.py --made); the back cameras rendered by the harness after the agent on SS3DM's thinned drive."
+  },
+  "kitti360_0009_02890_02996": {
+   "dataset": "kitti_360/minimal_for_astra_2hz/kitti360_0009_02890_02996",
+   "scene_id": "kitti360_0009_02890_02996",
+   "outdoor3d": "kitti360_01",
+   "_doc": "KITTI-360 drive 0009 frames 2890-2996: one frame in five (2 Hz keyframes), the front stereo cameras CAM_FRONT and CAM_FRONT_STEREO."
+  },
+  "kitti360_0009_00980_01092": {
+   "dataset": "kitti_360/minimal_for_astra_2hz/kitti360_0009_00980_01092",
+   "scene_id": "kitti360_0009_00980_01092",
+   "outdoor3d": "kitti360_01",
+   "_doc": "KITTI-360 drive 0009 frames 980-1092: one frame in five (2 Hz keyframes), the front stereo cameras CAM_FRONT and CAM_FRONT_STEREO."
+  },
+  "kitti360_0010_00112_00166": {
+   "dataset": "kitti_360/minimal_for_astra_2hz/kitti360_0010_00112_00166",
+   "scene_id": "kitti360_0010_00112_00166",
+   "outdoor3d": "kitti360_01",
+   "_doc": "KITTI-360 drive 0010 frames 112-166: one frame in five (2 Hz keyframes), the front stereo cameras CAM_FRONT and CAM_FRONT_STEREO."
+  }
+ }
+}

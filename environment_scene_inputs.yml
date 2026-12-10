@@ -1,0 +1,32 @@
+# Conda env for the scene pre-processing (harness/scene_inputs/run.py) and `astra segment`: SAM 3 and the LiDAR,
+# view-selection and cross-view stages. Its python is the machine config's scene_inputs_python.
+# Create: mamba env create -p <prefix>/scene_inputs -f environment_scene_inputs.yml
+# SAM 3D Objects runs in its own env (the machine config's sam3d_env), installed from its repository (README).
+# Versions: the ones the paper's inputs were made with.
+name: scene_inputs
+channels:
+  - conda-forge
+dependencies:
+  - python=3.10
+  - pip
+  - setuptools=80.10.2   # SAM 3 imports pkg_resources, which later setuptools dropped
+  - pip:
+      - --extra-index-url https://download.pytorch.org/whl/cu124
+      - torch==2.4.0
+      - torchvision==0.19.0
+      - numpy==1.26.4
+      - scipy==1.14.1
+      - pillow==10.4.0
+      - opencv-python-headless==4.10.0.84
+      - matplotlib==3.10.9
+      - imageio==2.36.1
+      - imageio-ffmpeg==0.5.1
+      - tqdm==4.67.1
+      - trimesh==4.5.3
+      - nuscenes-devkit==1.2.0
+      - pyquaternion==0.9.9
+      - huggingface_hub==0.36.2
+      - timm==1.0.28
+      - einops==0.8.2              # SAM 3 imports these without declaring them
+      - psutil==7.2.2
+      - sam3 @ git+https://github.com/facebookresearch/sam3.git@96914d2425f90a64f45ca977c2b5165418099543

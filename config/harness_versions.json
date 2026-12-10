@@ -1,0 +1,602 @@
+{
+ "_doc_skills": "A feature may own skills (`skills`): agent/skills/<name> is copied into the working folder only when the feature is on.",
+ "_doc": "Harness versions (agent/new_workspace.py, harness/agent_trial.py [--with F ...] [--without F ...]; a version's `switches` are the features meant to be turned on or off per trial). A version is a list of features; each feature is a piece of guide text (agent/features/<name>.md) put at its slot in the guide (<!-- slot:<slot> -->; slots without features vanish). guide_split makes the guide a small core (agent/ASTRA_CORE.md) plus one skill per stage; a feature goes to its split_slot when it has one, else to its slot. Features in one slot appear in the order of 'features' below.",
+ "default": "1.0",
+ "features": {
+  "object_list": {
+   "slot": "specs",
+   "split_slot": "lead",
+   "doc": "The scene object list (derived/objects_vNNN.json, the recipe's objects): every kind of object the photos show, each built (built_as) or omitted with a reason; specs check refuses the rest."
+  },
+  "shared_boundaries": {
+   "slot": "specs",
+   "doc": "The main agent writes derived/boundaries_v001.json (curbs, building fronts, ground surfaces, owners) before starting sub-agents; they read it instead of agreeing by message.",
+   "split_slot": "lead"
+  },
+  "subagent_brief": {
+   "slot": "specs",
+   "doc": "Sub-agents only for the three spec parts; one brief in, one report out; no progress messages; wait with wait_agent, not sleeps.",
+   "split_slot": "lead"
+  },
+  "fresh_subagents": {
+   "slot": "fix",
+   "doc": "Fix rounds: the main agent reads each audit; a problem goes to a new sub-agent with a short handoff; no follow-up tasks to the spec sub-agents.",
+   "split_slot": "lead"
+  },
+  "long_waits": {
+   "slot": "commands",
+   "doc": "Wait for a long toolkit command with one long sleep and one read (Codex returns a command call after 30 s; a sleep can wait minutes), never with short polls."
+  },
+  "short_outputs": {
+   "slot": "scripts",
+   "doc": "Scripts print short summaries and write details to files; read long files in parts; small max_output_tokens."
+  },
+  "compact_images": {
+   "slot": "evidence",
+   "doc": "View small crops or one side-by-side sheet per question, never full frames or image series one by one."
+  },
+  "audit_problems": {
+   "slot": "audit",
+   "doc": "The toolkit writes audit_<tag>_problems.md/.json and audit_<tag>_review.jpg after each audit (also `astra problems`); the guide says to read them first. Off: the toolkit writes neither and the command refuses."
+  },
+  "astra_look": {
+   "slot": "tools",
+   "doc": "astra look: compact sheets of named objects, a zoomed region with a pixel grid, or a 3D point in every view (toolkit command + guide text)."
+  },
+  "astra_lidar": {
+   "slot": "tools",
+   "doc": "astra lidar: LiDAR profile and robust ground plane in street coordinates (toolkit command + guide text)."
+  },
+  "astra_occlusion": {
+   "slot": "tools",
+   "doc": "astra occlusion: first hits of camera rays through an object's observed outline in the built scene (toolkit command + guide text).",
+   "split_slot": "fixing"
+  },
+  "strict_contact": {
+   "slot": "audit",
+   "doc": "Guide: the contact check's three parts; contact cannot be accepted. Toolkit: render and deliver refuse --accept contact."
+  },
+  "parked_support": {
+   "slot": "fix",
+   "doc": "support-fit tilts parked vehicles on one surface (static_orientation_euler) and reports curb straddlers; the problem list's curb_overlap pattern gives the across-street shift.",
+   "split_slot": "fixing"
+  },
+  "composite_objects": {
+   "slot": "specs",
+   "doc": "Composite objects (lathe, extrude, box, cylinder, cone, sphere, decal) in derived/composites/, named by the recipe's composites; specs check --composites; astra lidar radial."
+  },
+  "astra_colors": {
+   "slot": "tools",
+   "doc": "astra colors: facade colour, saturation and lightness per building in the source photos and a preview.",
+   "split_slot": "buildings"
+  },
+  "nearest_buildings": {
+   "slot": "tools",
+   "doc": "Guide: fix the nearest buildings first, each side's colour (side_colors) from close photos; astra colors measures each side from its nearest clear view.",
+   "split_slot": "buildings"
+  },
+  "look_sheets": {
+   "slot": "tools",
+   "doc": "astra look frames, assets and overlay: whole frames beside a render, vehicles beside SAM3D candidates, spec geometry on source frames."
+  },
+  "delivery_handoff": {
+   "slot": "handoff",
+   "doc": "After the final audit, steps 7-11 go to one fresh sub-agent with a short handoff.",
+   "split_slot": "lead"
+  },
+  "smooth_composites": {
+   "slot": "specs",
+   "doc": "astra lidar radial adds profile_smooth_m (points away from the body left out, a local quadratic fit kept sharp at steps) and lists the spikes; composites are shaded smooth (edges over 30 degrees stay sharp)."
+  },
+  "gpu_escalation": {
+   "slot": "gpus",
+   "doc": "Guide: escalate astra gpus, audit, render and sam3d-generate from the first call (the sandbox hides the GPUs, so these commands fail inside it)."
+  },
+  "scene_generic": {
+   "slot": "specs",
+   "replace": [
+    [
+     "crosswalks and the bridge span from the LiDAR and",
+     "crosswalks and any bridge span from the LiDAR and"
+    ],
+    [
+     "   4. Write the rear-road spec (the road behind the first camera position, fitted in the back camera).\n",
+     "   4. If the road continues behind the first camera position, write the rear-road spec (fitted in the back camera);\n      otherwise leave `rear_road` out of the recipe.\n"
+    ],
+    [
+     "--street <spec> --rear-road <spec> --jobs <traced outlines>`.",
+     "--street <spec> [--rear-road <spec>] --jobs <traced outlines>`."
+    ]
+   ],
+   "doc": "Guide: model the road parts this scene has; 'the bridge span' becomes 'any bridge span' and the rear-road spec optional.",
+   "split_slot": "street"
+  },
+  "no_scene_generators": {
+   "slot": "specs",
+   "doc": "Toolkit: specs check and build refuse lathed_landmark (a generator for one scene's bottle); guide: unusual objects are composites. No scene-specific generators for the agent."
+  },
+  "construction_zones": {
+   "slot": "specs",
+   "doc": "Guide: cones are the cone kind, barriers and similar are composites or listed omissions, construction vehicles are vehicles.",
+   "split_slot": "street"
+  },
+  "annotated_cones": {
+   "slot": "specs",
+   "doc": "Guide: place every annotated cone at its annotated position and height, with its annotation_instance; specs check lists those missing.",
+   "split_slot": "street"
+  },
+  "wheel_contact": {
+   "slot": "audit",
+   "doc": "The audit measures every wheel (no more than 2 cm floating, 5 cm sunk) and support-fit fits height, pitch and roll to the wheels, 1.5 cm into the surface. Guide: two lines in the contact paragraph."
+  },
+  "object_contact": {
+   "slot": "audit",
+   "doc": "The audit measures every street object's contact as the vehicles' (off beyond 0.10 m, unsupported reported), it cannot be accepted, and support-fit fits street objects (support_offset_m) and composites (base_z). Guide: a paragraph after the wheels'."
+  },
+  "vehicle_texture_bake": {
+   "slot": "audit",
+   "doc": "vehicle-mesh bakes the full SAM3D asset's colour into a texture on the decimated mesh, with more faces and a larger texture for vehicles near the cameras; the build applies it (agents_apply_v023). No guide text: nothing for the agent to do."
+  },
+  "measured_sun": {
+   "slot": "tools",
+   "doc": "astra sun (direction from the scene's place and time, strength from the photos' shadow contrast); recipe field sun; the build's configure_render_v005 lights the scene with it."
+  },
+  "measured_sky": {
+   "slot": "tools",
+   "doc": "astra sky (sky colour by elevation, cloud cover and colour from the photos); recipe field sky; configure_render_v005 paints the sky the cameras see from it."
+  },
+  "measured_asphalt": {
+   "slot": "tools",
+   "doc": "astra textures measures the road's colour from the photos (a low-pass variation map); the build multiplies the asphalt tile by it (apply_road_variation_v001). No guide text: nothing for the agent to do."
+  },
+  "sam3_skill": {
+   "slot": "tools",
+   "skills": [
+    "sam3-segmentation"
+   ],
+   "doc": "astra segment, SAM3 masks of anything named in the photos (outdoor3D's existing masks first; the model in its extend3d environment as a subprocess, like sam3d-generate), and the skill sam3-segmentation, copied into the working folder only with this feature."
+  },
+  "sidewalk_outlines": {
+   "slot": "specs",
+   "doc": "astra sidewalks, the raised ground the photos show (SAM3 sidewalk and median masks projected onto the measured ground, voted per 2 m station and 0.25 m bin, edges at LiDAR curb steps where measured) as strips; the audit samples the built scene's ground at the same bins and lists the stretches that differ (reported, not pass/fail).",
+   "split_slot": "street"
+  },
+  "skyline_candidates": {
+   "slot": "tools",
+   "doc": "astra skyline, the building pixels of the photos that the built scene misses (rays cast in the built scene), grouped into candidate towers with a width, height and distance (LiDAR, else assumed behind what is built).",
+   "split_slot": "buildings"
+  },
+  "lane_lines": {
+   "slot": "specs",
+   "doc": "The street spec's lane_lines (extra painted lines, bike lanes) and road_symbols (bicycles), painted by the street build; the guide asks to paint what the photos show.",
+   "split_slot": "street"
+  },
+  "guide_split": {
+   "guide": "ASTRA_CORE.md",
+   "skills": [
+    "astra-lead",
+    "astra-street",
+    "astra-vehicles",
+    "astra-buildings",
+    "astra-fix",
+    "astra-delivery"
+   ],
+   "doc": "The guide split into a small core (agent/ASTRA_CORE.md, what every agent needs) and one skill per stage (lead, street, vehicles, buildings, fix, delivery) that the stage's agent reads first; a feature goes to its split_slot (a skill) when it has one, else to its slot."
+  },
+  "far_context": {
+   "replace": [
+    [
+     "derived/buildings/skyline_vNNN.json`** lists\n  the photos' building pixels the scene misses as candidate towers (size, distance); build them, styled from the photos.",
+     "derived/buildings/far_context_vNNN.json`**,\n  after a first build: everything the photos show beyond the built scene (not sky, not built, not a near object)\n  becomes far blocks at measured distances (LiDAR, triangulated across frames, the sky line, else assumed and marked),\n  checked in other frames; name the file in the recipe as `far_context` and build again. Its `near` list (closer than\n  60 m) is yours to build as buildings or objects. It makes SAM3 sky masks first: escalate for the GPU."
+    ]
+   ],
+   "doc": "With skyline_candidates, astra skyline turns what the photos show beyond the built scene into far blocks (toolkit/far_context.py: SAM3 sky masks, rays in the built scene, distance from the LiDAR, triangulated SIFT matches across keyframes or the sky line, else assumed), checked in other keyframes; the recipe's far_context builds them (apply_far_context_v001). Guide: the skyline paragraph becomes the far-context one."
+  },
+  "bridge_tool": {
+   "slot": "specs",
+   "split_slot": "street",
+   "doc": "astra bridge measures a bridge's railings and barriers as LiDAR lines following the bridge (heights, spacing, what lies beyond) and their balusters and posts from the photos (straightened strips); the recipe's bridge builds them (apply_bridge_v001) and the street spec's bridge.parapets false drops the fixed parapets; specs check refuses fixed parapets."
+  },
+  "neutral_light": {
+   "doc": "configure_render_v006, a neutral light at unity gain: Standard view, white sun, the sky's lighting grey by elevation (astra sky's profile), exposure so lit open ground renders at its albedo, no display gain, the recipe's exposure_offset (stops) on top; the sun's direction and energy ratio from astra sun. No guide text."
+  },
+  "camera_gains": {
+   "slot": "tools",
+   "doc": "astra camera-gains, one gain per camera, frame and channel fitted to the road all cameras see (LiDAR ground points, alternating medians; CAM_FRONT the reference), for comparable colours."
+  },
+  "measured_colors": {
+   "slot": "tools",
+   "split_slot": "buildings",
+   "doc": "Colours as albedos after the camera gains and the light a face gets (toolkit/measured_colors.py): far blocks' fronts, unseen faces dark neutral, bridge parts (astra bridge --gains); astra colors --regions road rail skyline against a render, with the exposure offset for the recipe."
+  },
+  "image_sun": {
+   "replace": [
+    [
+     "gives the sun's direction (the scene's place and\n  time) and strength (the shadows in the photos).",
+     "gives the sun's direction (its disc or the shadows\n  in the photos, with the LiDAR; else assumed) and strength (the shadows in the photos)."
+    ]
+   ],
+   "doc": "astra sun takes the sun's direction from the images and the LiDAR (toolkit/sun_image.py: the disc where a camera sees it, else the shadows of the LiDAR's height map fitted to the photos' dark road; undetermined: the default direction, assumed), not the log's place and time, so it also runs on SS3DM. Guide: the astra sun line says so."
+  },
+  "stage_review": {
+   "slot": "tools",
+   "doc": "The agent judges each stage before the build. astra skyline (far context), astra bridge and astra sun write flags (their own values checked against the scene's data with general limits) and a compact review sheet; the agent accepts each file or corrects it with the tool's options (--from ... --drop/--near, --no-build, --assume-default) and records it with astra review; astra build and specs check refuse those files without an accept review of that content."
+  },
+  "rigid_world": {
+   "slot": "specs",
+   "split_slot": "evidence",
+   "replace": [
+    [
+     "   1. From the annotations, write a first `derived/agents/vehicle_specs_vNNN.json` with your script: every annotated\n      vehicle (dimensions, poses, static or dynamic), plus vehicles without an annotation that you find (e.g. parked bicycles).",
+     "   1. From the corrected annotations (`derived/geometry/annotations_v001.json`, guide section 6), write a first\n      `derived/agents/vehicle_specs_vNNN.json` with your script: every annotated vehicle (dimensions, poses, static or\n      dynamic), plus vehicles without an annotation that you find (e.g. parked bicycles)."
+    ],
+    [
+     "   the render schedule and the input identity. Build on these; never recompute fusion, the world frame or the cameras.",
+     "   the render schedule and the input identity, all in the corrected world (guide section 6). Build on these; never\n   recompute fusion, the world frame or the cameras."
+    ]
+   ],
+   "doc": "Ingest fits one height and tilt correction per LiDAR keyframe from the ground the sweeps share (toolkit/rigid_world.py; nuScenes ego poses have z = 0, so on a slope each frame placed the same ground at another height) and applies it to the sweeps, the cameras and the annotations (derived/geometry/pose_corrections_v001.json, annotations_v001.json); the ground fit follows the corrected drive. Guide (section 6, every agent): positions only from the corrected cameras, LiDAR and annotations (annotations_v001.json), raw sweeps through Corrections; the vehicle spec from the corrected annotations."
+  },
+  "measured_ground": {
+   "slot": "specs",
+   "split_slot": "evidence",
+   "replace": [
+    [
+     "Writes the world frame and fitted ground\n",
+     "Writes the world frame and measured ground\n"
+    ]
+   ],
+   "doc": "Ingest fits a road-level height grid to the fused LiDAR (toolkit/ground.py), writes derived/geometry/ground_surface_v001.json and names it in world_v001.json; every tool and build module takes the ground's height from it (toolkit.ground.Ground). Guide (section 6, every agent): every absolute height (base_z, ground points) from the surface (astra ground), never from the plane."
+  },
+  "frame_alignment": {
+   "slot": "audit",
+   "doc": "Every vehicle measured against its own masks in up to 8 photos (toolkit/vehicle_alignment.py: placed as the build places it, masks chosen by its LiDAR returns, nearer vehicles hiding farther ones); astra alignment, the audit's alignment report and the problem list's vehicles off. Reported, not pass/fail."
+  },
+  "fitted_meshes": {
+   "slot": "specs",
+   "split_slot": "vehicles-photos",
+   "doc": "astra vehicle-fit sets each mesh's height so its top edge meets the car's own masks in its photos, never under its LiDAR roof (toolkit/vehicle_fit.py), instead of the annotated box's height."
+  },
+  "astra_align": {
+   "slot": "specs",
+   "split_slot": "vehicles-photos",
+   "doc": "astra align fits a shift, turn and footprint scale per vehicle to its own masks in its photos, refused where it would leave more of its LiDAR returns outside its footprint (toolkit/align.py); a review sheet and flags at the bounds."
+  },
+  "building_audit": {
+   "slot": "audit",
+   "replace": [
+    [
+     "`scene_audit_<tag>.json`. The audit does not judge buildings: compare them with the source images in a preview.",
+     "`scene_audit_<tag>.json`. Vehicles and buildings are also measured against the photos' masks (below); still\n   compare a preview with the source images."
+    ],
+    [
+     "must not stand on the road).\n   The audit does not judge buildings: compare them with the source images in a preview.",
+     "must not stand on the road).\n   After a build, `astra buildings --run <project> --blend <scene> --out outputs/validation/buildings_vNNN.json` (the\n   audit runs it too) compares every building with the photos' building masks: build the regions it lists as\n   missing, move back, lower or cut the blocks it flags, then compare a preview with the source images."
+    ],
+    [
+     "sheet). The audit does not judge buildings: run it",
+     "sheet). The audit does not judge colours: run it"
+    ]
+   ],
+   "doc": "The audit renders every building from the source cameras (blender_modules/building_ids_v001.py) and compares it with the photos' SAM3 building masks (toolkit/building_audit.py): per building IoU and photo share, photo building regions not built (flagged near or large), blocks on sky or road and far blocks reaching below the photos' buildings; astra buildings; the problem list's Buildings section. Reported, not pass/fail."
+  },
+  "skyline_far_check": {
+   "replace": [
+    [
+     "  becomes far blocks at measured distances (LiDAR, triangulated across frames, the sky line, else assumed and marked),\n  checked in other frames; name the file in the recipe as `far_context` and build again.",
+     "  becomes far blocks at measured distances (LiDAR, triangulated across frames, the sky line, else assumed and marked),\n  only as a skyline: 150 m or more from the whole drive, beside or behind it, off the street and the buildings\n  (`skyline.refused` says why the others went); checked in other frames; name the file in the recipe as `far_context`\n  and build again."
+    ]
+   ],
+   "doc": "astra skyline keeps a far block only as a skyline (toolkit/skyline_far.py: 150 m or more from every pose of the drive, not ahead of it, off the street spec's road, slabs and sidewalks and the inventory's buildings, not on the photos' road or sky), checked once every view has made its blocks, before any is finalized; a refused block is dropped and listed under skyline.refused (a refused deck's piers with it), never added to near. Guide: the far-context paragraph states the rule; no gate in specs check or the audit."
+  },
+  "footprint_polygons": {
+   "replace": [
+    [
+     "script; parts of one building share `part_of`.\n   4. `astra textures",
+     "script; parts of one building share `part_of`. Then `astra footprint --run <project> --buildings <inventory> --out\n      derived/buildings/footprints_vNNN.json`: where it says polygon (a LiDAR side wall clearly leaves square), copy its\n      `footprint_xy` and its evidence (as `evidence.footprint`) into that spec; every other building stays a rectangle.\n   4. `astra textures"
+    ]
+   ],
+   "doc": "Building footprints as polygons only where a side wall clearly leaves square (astra footprint, toolkit/footprint_walls.py), footprint_xy in the specs, built in one stage (buildings_apply_v010). Guide: a step that runs astra footprint and copies its polygons into the specs."
+  },
+  "flexible_polygons": {
+   "doc": "More flexible footprint polygons from astra footprint, still four corners: a side wall taken up to 30 degrees from square, its foot within 2.5 m of the front's end, a stepped facade only when a near-square wall at that end holds as many wall cells, each side 2 degrees short of its wall's angle (a safe margin). Toolkit only: no guide text."
+  },
+  "any_camera_count": {
+   "replace": [
+    [
+     "six per-camera videos and the\n   six-view comparison (top row source frames, bottom row renders).",
+     "a video per camera and the\n   comparison (top row source frames, bottom row renders)."
+    ]
+   ],
+   "doc": "Guide: the delivery skill's video line in general terms (a video per camera, not six), so it holds for a scene with cameras left out; the agent's cameras are the cameras with photos, the cameras without photos are the harness's (harness/rig_render.py)."
+  },
+  "sky_hdri": {
+   "doc": "astra sky-hdri makes the sky the cameras saw as one equirectangular HDR for the whole drive, the render's background only (SAM3 sky masks of every keyframe photo, sky pixels relative to each photo's lit road, kept per direction where three photos or more agree, every other direction a repeated pattern of the kept sky), named in the recipe as sky_hdri beside sky; configure_render_v007 shows it to the cameras at the lit road's rendered radiance, the lighting as astra sky measured it. Guide: a paragraph on astra sky-hdri before the final render.",
+   "replace": [
+    [
+     "  elevation, clouds). Name it in the recipe as `sky`.\n",
+     "  elevation, clouds). Name it in the recipe as `sky`.\n- **The sky the cameras saw: `astra sky-hdri --run <project> --out derived/light/sky_hdri_vNNN.json`**, before the\n  final render: the photos' sky over the whole drive as one panorama. First make sky masks on every keyframe\n  (`astra segment --prompts sky`; `astra skyline` makes them on a few only). Name it in the recipe as `sky_hdri`,\n  beside `sky`: the cameras see it, the light stays as `astra sky` measured it.\n"
+    ]
+   ]
+  },
+  "ground_walls": {
+   "doc": "Building walls down to the ground: a building keeps its one flat base where it was measured (base_z, floors, windows, doors, roof unchanged), and the build adds under it its walls continued down to the lowest ground just outside them, 5 cm into it, in each wall's own bottom material (blender_modules/building_walls_v001.py, after all the ground and the buildings, before the vehicles and the surface tiles), so no part of a building floats where the ground falls away along its walls. No agent step, no guide line."
+  },
+  "building_base_report": {
+   "doc": "The buildings' bases measured along every wall in the audit's contact pass (blender_modules/building_bases_v001.py): every metre outside each footprint edge, the gap a camera sees between the ground and the lowest of the building there (5 cm steps); audit result building_bases, reported only, never a pass or a fail, no problem for the agent."
+  },
+  "preview_keyframes": {
+   "doc": "astra render --preview renders 10 keyframes per camera by default, evenly spaced over the drive, the first and the last included (--keyframes N for another number, --indices for given ones), and the look and colour tools read whichever frames the preview has; the ingest's source contact sheet and the tools that measure on a few keyframes (astra skyline) keep their frames. Guide: the preview step names the keyframes.",
+   "replace": [
+    [
+     "6. **Preview.** `astra render --run <project> --blend <blend> --version preview_vNNN --preview` (25 % size, a few frames,\n   no audit needed). Compare with the source images before any full render.\n",
+     "6. **Preview.** `astra render --run <project> --blend <blend> --version preview_vNNN --preview` (25 % size, 10 keyframes\n   per camera, no audit needed; `--keyframes N` for more). Compare with the source images before any full render.\n"
+    ]
+   ]
+  },
+  "asset_front": {
+   "doc": "Each vehicle's front from the SAM3D asset's own frame: SAM3D builds every vehicle with its nose at the +Z end of its glb, so astra vehicle-mesh puts that end forward (front_sign +1) instead of choosing by one photo's silhouette; vehicles without a clear nose (a trailer, or a mesh whose length does not lie along glb Z) are reported under front_ambiguous for the agent to decide, and a front_sign of -1 on any other vehicle is refused. Guide: the vehicle-mesh step says so.",
+   "replace": [
+    [
+     "      mesh. For every vehicle it reports under `front_ambiguous`, look at its overlay, set `front_sign`, run it again.\n",
+     "      mesh, the SAM3D asset's nose end forward. For every vehicle it reports under `front_ambiguous` (no clear nose),\n      look at its overlay, set `front_sign`, run it again; set it on no other vehicle.\n"
+    ]
+   ]
+  },
+  "continued_motion": {
+   "doc": "A moving vehicle continues past its last pose at its last speed and heading (toolkit/motion.py) instead of being held there: speed and heading from its last two poses at least 0.4 s apart, held below 0.5 m/s, stopped at the measured ground's edge, its height offset from the ground and its tilt as at its last pose. Used by the build (blender_modules/continue_motion_v001.py, right after the vehicles), the footprint audit and astra look's boxes, poses the agent writes first and support-fit's poses at the continued positions kept; no guide text."
+  },
+  "held_vehicle_report": {
+   "doc": "The moving vehicles a camera shows within 40 m outside their annotated time, held or moving, measured on the built scene at every camera frame in the audit's contact pass (blender_modules/held_vehicles_v001.py) -> held_vehicles_<version>.json; audit result held_vehicles, reported only, never a pass or a fail, no problem for the agent."
+  },
+  "curb_curves": {
+   "slot": "specs",
+   "split_slot": "street",
+   "doc": "astra curbs (toolkit/curbs.py), smooth curb lines from the photos' sidewalk, road and grass masks projected onto the LiDAR ground in a 0.25 m grid, moved to the LiDAR curb step within 1 m, fitted with a smoothing spline; written as sidewalk_strips ready for the street spec, with the label grid (ground_labels), a top view and a review sheet; --pick adds a curb from clicked pixels. Guide text in the street skill."
+  },
+  "sidewalk_strips": {
+   "slot": "specs",
+   "split_slot": "street",
+   "doc": "Sidewalks as strips along any curve (street spec road.sidewalk_strips: curb line points, the side the sidewalk lies on, width, curb height, optional corner radius), each built as one continuous mesh with a curb face (toolkit/sidewalk_strips.py, apply_static_v003); without strips the curb_fits sidewalks are built the same way, continuous, with the spec's sidewalk_gaps. The ground mesh, specs check, support-fit and look take the strips as the sidewalk surface; guide text in the street skill."
+  },
+  "ground_labels": {
+   "slot": "specs",
+   "split_slot": "street",
+   "doc": "The street spec's ground_labels (the astra curbs grid) gives the ground the photos' surface: the road and the ground mesh share the asphalt material, concrete and grass mixed in from a smoothed label map in world coordinates (blender_modules/ground_labels_v001, after the road colour); asphalt where no photo sees the ground. Guide text in the street skill."
+  },
+  "sidewalk_edge_report": {
+   "doc": "How jagged the sidewalks' curbs and the road's edges are (toolkit/sidewalk_strips.edge_report): per strip the curb's steps over 0.25 m between 0.5 m samples and its roughness against a smooth fit, the road slabs' edge steps over 0.5 m; audit value sidewalk_edges, reported only; specs check warns on a staircase road."
+  },
+  "lidar_trees": {
+   "slot": "specs",
+   "split_slot": "street",
+   "doc": "astra trees (toolkit/trees.py), every tree crown in the fused static LiDAR along the whole drive (canopy points, scattered not planar, 2-25 m above the ground, near the ego path; crowns split at the canopy height model's tops): crown centre, top, base, radius by height (crown_profile) and shape class, the trunk under it, each checked against outdoor3D's tree masks; tree specs ready for the street spec, the photos' trees without a LiDAR crown, a top view and a review sheet. Guide text in the street skill."
+  },
+  "measured_crowns": {
+   "doc": "The build grows every tree's crown at its crown_xy (the trunk leaning to it) inside its crown_profile (radius by height; without one, the ellipsoid of radius, height and the crown fractions), with leaves in clusters at branch tips for every tree and conical crowns in tiers (blender_modules/tree_crowns_v001 via apply_static_v003). No guide text (docs/spec_formats.md)."
+  },
+  "tree_check": {
+   "doc": "The audit renders the built trees' silhouettes in the keyframe views and compares them with outdoor3D's tree masks (toolkit/tree_audit.py, blender_modules/tree_ids_v001): view IoU, per tree shifted, too wide, too narrow, too tall or short, missing and extra trees; audit value trees and a problems section, reported only."
+  },
+  "drive_candidates": {
+   "doc": "astra street-candidates searches within REACH_M of the ego path along the whole drive by default instead of one street's s/t box (t -15..20 m), so poles, signs and trunks along the later streets of a turning drive are candidates; --s-range/--t-range still give a box."
+  },
+  "far_curbs": {
+   "slot": "specs",
+   "split_slot": "street",
+   "doc": "astra curbs takes the LiDAR as far as it reaches (its grid over the drive extended 45 m behind and 60 m ahead, sparse LiDAR cells filled from coarser cells) and continues each curb where the photos keep showing sidewalk beside it and road beyond (steps along the photos' sidewalk-mask edge, straight where it gives nothing, at most 100 m); the extensions are listed with the photos that support them, drawn dashed on the review sheet, and the agent cuts, extends, turns or drops them with astra curbs --from. Guide text in the street skill."
+  },
+  "far_ground_labels": {
+   "doc": "astra curbs' ground labels count photo pixels up to 100 m away, a vote's weight full to 15 m, a quarter at 60 m, a tenth at 100 m; the near labels still give the curbs and widths. No guide text."
+  },
+  "sidewalk_photo_check": {
+   "doc": "The audit projects every sidewalk strip of the street spec into the keyframe photos that see it (far ones included) and reports the stretches the photos do not show as sidewalk beside road (toolkit/sidewalk_photo_check.py): audit value sidewalk_photos and a problems section, reported only."
+  },
+  "lidar_openings": {
+   "replace": [
+    [
+     "   1. `astra facade-planes --run <project> --out derived/buildings/facade_planes_vNNN.json`: the street walls in the\n      LiDAR (offset, extent, heights) with review images. Decide which building each wall belongs to and where\n      buildings end; include the distant skyline and landmarks you see.\n",
+     "   1. `astra facade-planes --run <project> --out derived/buildings/facade_planes_vNNN.json`: the street walls in the\n      LiDAR (offset, extent, heights), each split into wall segments where the LiDAR sees no wall. Then `astra walls\n      --run <project> --planes <facade planes> --out derived/buildings/walls_vNNN.json` (name it in the recipe as\n      `walls`): the openings, open ground the LiDAR sees between the walls along the drive (O1, O2, ...: side streets,\n      driveways, plazas, at any width), with a plan view. A side street the photos confirm stays open: no building\n      stands in it, and the street spec gets its cross-street road. Decide which building each wall belongs to and\n      where buildings end; include the distant skyline and landmarks you see.\n"
+    ]
+   ],
+   "doc": "Side streets from the LiDAR: astra facade-planes splits each plane into wall segments where the LiDAR sees no wall (toolkit/facade_planes.py), astra walls (toolkit/walls.py) scans the fused LiDAR from every metre of the drive to both sides and lists the openings (open ground past the street wall line, no minimum width), named in the recipe as walls, and astra build and specs check refuse a building standing in an opening unless its photo-check verdict is not_open. Guide: the facade-planes step adds astra walls and keeps a confirmed side street open."
+  },
+  "lidar_fronts": {
+   "replace": [
+    [
+     "      plane, on the ground, or from two or more views) for positions and heights.\n",
+     "      plane, on the ground, or from two or more views) for positions and heights.\n      Buildings on their LiDAR walls: `astra walls` also proposes a front for each wall it sees (F1, F2, ...: start,\n      end, width, inward direction, a depth where a side wall shows, the highest LiDAR return). A building whose wall\n      the LiDAR sees starts and ends where its front does (split one front between buildings at the photos' seams);\n      what the LiDAR does not show (the depth, the roof above its view, a building out of its reach) comes from the\n      photos, else from common sense, and its evidence says which. A front `in_front_of` a longer wall is usually\n      trees or a kiosk: look before building on it.\n"
+    ]
+   ],
+   "doc": "Buildings on their LiDAR walls: astra walls proposes a front per street wall segment the rays confirm (start, end, depth from side walls, LiDAR top; trees and duplicates dropped, fronts in front of longer walls marked); the agent places buildings on them and infers what the LiDAR does not show from the photos, else common sense (guide text); the audit reports per building its LiDAR wall share, how far it runs past its front, the openings it stands in, and LiDAR fronts with no building (toolkit/walls.py check, problems section LiDAR walls), reported only."
+  },
+  "photo_check": {
+   "replace": [
+    [
+     "every other building stays a rectangle.\n   4. `astra textures",
+     "every other building stays a rectangle.\n      Photo check of every opening and every building on a LiDAR front: `astra photo-check --run <project> --walls\n      <walls> --item O1` (or `--building <id>`) draws it on the input frames that show it best (`--frame CAMERA INDEX`\n      or `--time CAMERA SECONDS` for another; three such sheets at most per item). Look, then record what the photos\n      show: the same command with `--verdict street|driveway|plaza|not_open` (an opening) or `confirmed|changed` (a\n      building), `--frames` you looked at and `--reason`. The build refuses an opening without a verdict, a building\n      standing in an opening whose verdict is not `not_open`, and a building on a LiDAR front without a `confirmed`\n      verdict of its current footprint.\n   4. `astra textures"
+    ]
+   ],
+   "doc": "Every opening and every building on a LiDAR front checked on the input frames: astra photo-check (toolkit/photo_check.py) draws the item on the frames that show it best (or asked ones, capped) and records the agent's verdict with the frames it looked at; astra build and specs check refuse unchecked openings and buildings (toolkit/walls.py gate). Guide: a photo-check step for each of them."
+  },
+  "photo_ground": {
+   "slot": "specs",
+   "split_slot": "street",
+   "replace": [
+    [
+     "- **Never bake camera photos onto surfaces** (one exception: the far blocks' textures `astra skyline` makes; keep\n  them). Source images are evidence only.",
+     "- **Never bake camera photos onto surfaces** (two exceptions: `astra ground-texture`'s ground and the far\n  blocks' textures `astra skyline` makes; keep them). Source images are evidence only."
+    ]
+   ],
+   "doc": "astra ground-texture colours the built ground (road, sidewalks, median: the up-facing faces every build exports to outputs/validation/ground_surface_<version>.npz) from every keyframe photo that sees it: 2.5 cm texels in tiles along the drive, a robust blend with cars, people and moving shadows dropped, the light divided out at the recipe's sun, holes filled from around, the photos' curbs checked against the built ones (edges); the build (photo_ground_v001, recipe field ground_texture) puts the tiles on the ground's top faces, the painted strips removed where the photos cover the road, and refuses a texture made on another ground. Guide: a ground-texture paragraph, and this ground an exception to the rule against photos on surfaces."
+  },
+  "log_sun": {
+   "replace": [
+    [
+     "gives the sun's direction (its disc or the shadows\n  in the photos, with the LiDAR; else assumed) and strength (the shadows in the photos). Name it in the recipe as `sun`.",
+     "gives the sun's direction (by default\n  the log's place and time; `--source images`: its disc or the shadows in the photos, with the LiDAR) and strength (the\n  shadows in the photos). Name it in the recipe as `sun`."
+    ]
+   ],
+   "doc": "astra sun --source log (the default) takes the direction from the log's place and time (NOAA; KITTI-360's Karlsruhe too), --source images the image method; with the log the image fit still runs and is reported beside it (log_vs_images; a large disagreement flagged), the strength and the sun's width come from the road split by the shadows the LiDAR casts at that sun (else the photo's own lit/shadow cut), and SS3DM (no place or time) falls back to the images. Guide: the astra sun line names both sources."
+  },
+  "lidar_objects": {
+   "slot": "specs",
+   "split_slot": "street",
+   "doc": "astra lidar-objects clusters the fused static LiDAR above the measured ground (0.2 m and higher, then 0.2-1.7 m under the crowns), sorts the clusters by shape (post, low, line, crown), marks those no street-spec object, composite, tree or annotated box explains, and draws the unexplained ones with crops of the photos that see them; street-candidates is unchanged. Every build (scene_boxes_v001) writes its objects' world boxes; the audit reports the clusters the built scene leaves unexplained (lidar_objects, reported only)."
+  },
+  "cone_types": {
+   "slot": "specs",
+   "split_slot": "street",
+   "doc": "A street-spec cone takes type cone, post (tall channelizer) or drum, standard proportions; without one the build (cone_types_v001, right after the street) takes it from the annotated box (1.1 m or taller: post; 0.5 m or wider and lower: drum; else cone). astra cones lists each annotated cone's type from its box with crops of the photos; specs check warns where a type disagrees with its box."
+  },
+  "vegetation_kinds": {
+   "slot": "specs",
+   "split_slot": "street",
+   "replace": [
+    [
+     "about a vertical axis, measured with `astra lidar radial`), `extrude`, `box`, `cylinder`, `cone`, `sphere`, with\n   `repeat`, colour bands, and `decal` signs and lettering that follow their host's surface. Build one before you leave\n   an object out (section 8);",
+     "about a vertical axis, measured with `astra lidar radial`), `extrude`, `box`, `cylinder`, `cone`, `sphere`, `foliage`\n   (leaves filling a shape) and `grass` (blades over an area), with `repeat`, colour bands, and `decal` signs and\n   lettering that follow their host's surface. Build one before you leave an object out (section 8);\n  "
+    ]
+   ],
+   "doc": "Hedges, shrubs and grass are street objects of their own kinds (hedge: outline_xy or line_xy with depth_m, height or heights, top clipped or loose; shrub: radius, height, crown_profile; grass: outline_xy, the blades' height), built after the street (vegetation_v001) with leaves around a solid core and tufts of blades in a foliage material, and composites get foliage and grass parts (composites_v002). astra vegetation measures them from the LiDAR and the photos' hedge, bush and grass masks (astra segment), with leaf colours from the photos and a review sheet; specs check warns when a composite named hedge, shrub, bush, planting or grass is made of plain shapes; guide text in the street skill."
+  },
+  "organic_composites": {
+   "replace": [
+    [
+     "check it with `astra specs check --composites <file>` and `astra look overlay`.\n",
+     "check it with `astra specs check --composites <file>` and `astra look overlay`.\n   **Organic parts:** any composite part can take `scatter` (copies of it spread over another part's top or an area,\n   each turned and sized at random within your ranges: stones, flowers, tufts), `noise` (its surface displaced by a\n   measured amplitude: rocks, rough or worn surfaces) and `texture` (colour variation and bump on its material), so an\n   unusual object comes close to the photos instead of plain shapes.\n"
+    ]
+   ],
+   "doc": "Composite parts take scatter (copies spread over another part's top or an area, turned and sized at random within given ranges), noise (the surface subdivided and displaced by an amplitude at a scale) and texture (colour variation and bump on the part's material), in composites_v002. Guide: a paragraph on organic parts."
+  },
+  "toolkit_requests": {
+   "replace": [
+    [
+     "frames show it), list it by name and place under the README's limitations (no frame numbers there: `seal` checks\nnumbers), and carry on without asking.",
+     "frames show it), list it by name and place under the README's limitations (no frame numbers there: `seal` checks\nnumbers), and carry on without asking. Also add it, and any object you could only build roughly from the parts\nthere are, to `logs/toolkit_requests.json`: `{\"requests\": [{\"id\", \"object\", \"where\", \"seen_in\": [\"CAM_FRONT/012\"],\n\"missing\": \"<what no kind, part or parameter expresses>\", \"tried\": \"<what you built or tried>\"}]}`. These requests\ndecide what later toolkit versions build."
+    ],
+    [
+     "  The exceptions are `README.md`, `logs/reasoning_log.txt`, `logs/bypasses.json`, `logs/stop_note.md` and\n  `derived/overrides.json`, which you write directly.",
+     "  The exceptions are `README.md`, `logs/reasoning_log.txt`, `logs/bypasses.json`, `logs/toolkit_requests.json`,\n  `logs/stop_note.md` and `derived/overrides.json`, which you write directly."
+    ]
+   ],
+   "doc": "Guide: an object the kinds and parts cannot express, or can only roughly, goes to logs/toolkit_requests.json ({requests: [{id, object, where, seen_in, missing, tried}]}) besides the README's limitations; the harness lists the requests in the outcome and a review check counts them, for later toolkit versions."
+  },
+  "vehicle_fronts": {
+   "replace": [
+    [
+     "      mesh, the SAM3D asset's nose end forward. For every vehicle it reports under `front_ambiguous` (no clear nose),\n      look at its overlay, set `front_sign`, run it again; set it on no other vehicle.\n",
+     "      mesh along the asset's longer axis, and one sheet (`fronts`) with every SAM3D vehicle rendered both ways into the\n      photos that see it clearly, the way it is built marked. Check every row: where the photos show the other end\n      (tail lights, grille, rear window, a Beetle's round headlights), set `front_sign` to the other sign; set it on\n      every vehicle you checked: the audit fails until every one has it. Run it again into a new version.\n"
+    ]
+   ],
+   "doc": "astra vehicle-mesh lays each SAM3D mesh along its longer horizontal axis (glb Z or X) and writes one compact sheet (fronts) with every SAM3D vehicle rendered both ways into the photos that see it clearly, the built way marked; the agent checks every vehicle and sets front_sign (either sign is accepted). The audit fails while a SAM3D vehicle has no front_sign (vehicle_fronts, a gate that cannot be accepted); guide text in the vehicle-mesh step."
+  },
+  "vegetation_refit": {
+   "slot": "specs",
+   "split_slot": "street",
+   "doc": "The audit compares every hedge, shrub and grass area with the photos (its share on the photos' hedge, bush or grass masks; its share on the road or sidewalks) and reports the ones that disagree, with crops (vegetation, reported only); astra vegetation --refit <id> re-measures one object from its own LiDAR with the shape the agent picks (--as hedge|shrub, --raise, --keep-off sidewalk) and a sheet. Guide text in the street skill."
+  },
+  "far_textures": {
+   "replace": [
+    [
+     "  (`skyline.refused` says why the others went); checked in other frames; name the file in the recipe as `far_context`\n  and build again.",
+     "  (`skyline.refused` says why the others went); checked in other frames; each block textured from the photos (its\n  front's pixels, a window pattern where something covers it, its sides'); name the file in the recipe as\n  `far_context` and build again."
+    ]
+   ],
+   "doc": "Far-block textures from the photos' pixels as they are (toolkit/far_textures.py: the front's photo pixels, a facade drawn from the pattern of its clear pixels where something nearer covers it, the sides' pixels from the keyframe that sees each largest); astra skyline writes them after the cut-outs, the build puts them on (apply_far_context_v002), with skyline_far_check's checks. Guide: the far-context paragraph says each block is textured from the photos, an exception to never baking photos."
+  }
+ },
+ "versions": {
+  "1.0": {
+   "features": [
+    "object_list",
+    "shared_boundaries",
+    "subagent_brief",
+    "fresh_subagents",
+    "long_waits",
+    "short_outputs",
+    "compact_images",
+    "audit_problems",
+    "astra_look",
+    "astra_lidar",
+    "astra_occlusion",
+    "strict_contact",
+    "parked_support",
+    "composite_objects",
+    "astra_colors",
+    "nearest_buildings",
+    "look_sheets",
+    "delivery_handoff",
+    "smooth_composites",
+    "gpu_escalation",
+    "scene_generic",
+    "no_scene_generators",
+    "construction_zones",
+    "annotated_cones",
+    "wheel_contact",
+    "object_contact",
+    "vehicle_texture_bake",
+    "measured_sun",
+    "measured_sky",
+    "measured_asphalt",
+    "sam3_skill",
+    "sidewalk_outlines",
+    "skyline_candidates",
+    "lane_lines",
+    "guide_split",
+    "far_context",
+    "bridge_tool",
+    "neutral_light",
+    "camera_gains",
+    "measured_colors",
+    "image_sun",
+    "stage_review",
+    "rigid_world",
+    "measured_ground",
+    "frame_alignment",
+    "fitted_meshes",
+    "astra_align",
+    "building_audit",
+    "skyline_far_check",
+    "footprint_polygons",
+    "flexible_polygons",
+    "any_camera_count",
+    "sky_hdri",
+    "ground_walls",
+    "building_base_report",
+    "preview_keyframes",
+    "asset_front",
+    "continued_motion",
+    "held_vehicle_report",
+    "curb_curves",
+    "sidewalk_strips",
+    "ground_labels",
+    "sidewalk_edge_report",
+    "lidar_trees",
+    "measured_crowns",
+    "tree_check",
+    "drive_candidates",
+    "far_curbs",
+    "far_ground_labels",
+    "sidewalk_photo_check",
+    "lidar_openings",
+    "lidar_fronts",
+    "photo_check",
+    "log_sun",
+    "lidar_objects",
+    "cone_types",
+    "vegetation_kinds",
+    "organic_composites",
+    "toolkit_requests",
+    "vehicle_fronts",
+    "vegetation_refit",
+    "far_textures"
+   ],
+   "switches": [
+    "photo_ground",
+    "sky_hdri"
+   ],
+   "doc": "The released harness: every feature listed, with two per-trial switches. The sky HDRI (sky_hdri) is on by default, `--without sky_hdri` gives the painted sky; the photo ground (photo_ground) is off by default, so the ground is the measured asphalt, and `--with photo_ground` turns it on."
+  }
+ }
+}
