@@ -161,7 +161,7 @@ def new_workspace(name, home_root=HOME_ROOT, hdd_root=HDD_ROOT, features=(), sce
         raise ValueError(f'bad scene name: {scene!r} (nuScenes names look like scene-0230, SS3DM ones like Town01_150, '
                          f'KITTI-360 clips like kitti360_0009_02890_02996)')
     text, marker = guide_text(features, scene)
-    ws.parent.mkdir()
+    ws.parent.mkdir(parents=True)
     ws.mkdir()
     (ws / 'AGENTS.md').write_text(text)
     skills = AGENT.parent / 'agent' / 'skills'
@@ -181,7 +181,7 @@ def new_workspace(name, home_root=HOME_ROOT, hdd_root=HDD_ROOT, features=(), sce
             new = for_outdoor3d(machine.fill(for_scene(text, scene)), outdoor3d)
             if new != text:
                 f.write_text(new)
-    proj.mkdir()
+    proj.mkdir(parents=True)
     for d in (ws, proj):
         (d / '.astra_harness.json').write_text(json.dumps({'features': list(features), **({'max_rounds': max_rounds} if max_rounds else {})})
                                                + '\n')  # max_rounds: the build-audit-fix rounds allowed
